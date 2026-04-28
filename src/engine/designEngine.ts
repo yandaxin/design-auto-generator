@@ -1,4 +1,5 @@
 import type { Canvas, CanvasId, DesignDocument, Inputs, RenderSpec, TextStyle, TextToken } from "./types";
+import { OFFLINE_BG_DATA_URLS, OFFLINE_FONT_TTF_DATA_URL } from "./offlineAssets.generated";
 
 function uid(prefix = "id") {
   return `${prefix}_${Math.random().toString(16).slice(2)}${Date.now().toString(16)}`;
@@ -314,6 +315,16 @@ export async function exportSpecAsPngFile(filename: string, spec: RenderSpec) {
     }
   } catch {
     fontDataUrl = null;
+  }
+
+  // 离线（file:// 或资源缺失）兜底：用内嵌的 dataURL
+  if (!fontDataUrl && OFFLINE_FONT_TTF_DATA_URL) {
+    fontDataUrl = OFFLINE_FONT_TTF_DATA_URL;
+  }
+  if (!bgDataUrl && spec.background.type === "image") {
+    const k = spec.background.url as keyof typeof OFFLINE_BG_DATA_URLS;
+    const v = OFFLINE_BG_DATA_URLS[k];
+    if (v) bgDataUrl = v;
   }
 
   const svg = renderSpecToSvg(spec, { backgroundDataUrl: bgDataUrl, fontDataUrl });

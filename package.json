@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "embed:assets": "node scripts/embed-assets.mjs",
+    "post:offline": "node scripts/postprocess-offline.mjs",
+    "build:offline": "npm run embed:assets && vite build --mode offline && npm run post:offline"
   },
   "dependencies": {
     "react": "^19.2.0",
@@ -17,7 +20,7 @@
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.3.0",
     "typescript": "^5.8.0",
-    "vite": "^6.2.0"
+    "vite": "^6.2.0",
+    "vite-plugin-singlefile": "^2.3.3"
   }
 }
-
